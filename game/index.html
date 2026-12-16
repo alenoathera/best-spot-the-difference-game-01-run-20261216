@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stormglass Almanac — Weather-Station Spot the Difference</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2316202e' stroke='%23d9ad54' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%234be39c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar" aria-label="Observatory Status Bar">
+      <div class="hud-left">
+        <span class="brand-tag">STORMGLASS ALMANAC</span>
+        <span id="hud-scene-label" class="scene-label">01 · CLOUDBREAK ROOF</span>
+      </div>
+
+      <div class="hud-center">
+        <div class="remaining-pill" aria-label="Differences remaining">
+          <span class="remaining-k">REMAINING</span>
+          <strong id="hud-remaining" class="remaining-v">6</strong>
+        </div>
+
+        <div class="metric-pill">
+          <span class="metric-k">TIME</span>
+          <strong id="hud-timer" class="metric-v">02:30</strong>
+        </div>
+
+        <div class="metric-pill">
+          <span class="metric-k">MISTAKES</span>
+          <strong id="hud-mistakes" class="metric-v">0</strong>
+        </div>
+
+        <div class="metric-pill">
+          <span class="metric-k">CHAIN</span>
+          <strong id="hud-streak" class="metric-v">×1</strong>
+        </div>
+
+        <div class="metric-pill">
+          <span class="metric-k">SCORE</span>
+          <strong id="hud-score" class="metric-v">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-hint" class="tool-btn hint-btn" type="button" title="Pulse broad compass sector (H)">
+          <span class="btn-label">Hint (H) <em id="hint-meta">1/2</em></span>
+          <span class="hint-recharge-track"><span id="hint-recharge-fill"></span></span>
+        </button>
+        <button id="btn-magnifier" class="tool-btn" type="button" aria-pressed="false" title="Toggle dual 2x loupe (M)">Loupe (M)</button>
+        <button id="btn-audio" class="tool-btn" type="button" aria-pressed="true">Audio On</button>
+        <button id="btn-pause" class="tool-btn" type="button" title="Pause inspection (P)">Pause (P)</button>
+        <button id="btn-restart" class="tool-btn" type="button" title="Restart station (R)">Restart (R)</button>
+        <button id="btn-select" class="tool-btn accent-btn" type="button">Stations</button>
+      </div>
+    </header>
+
+    <main class="twin-stage" aria-label="Twin Weather Diorama Plates">
+      <section class="plate-frame" aria-label="Archive Plate (Left)">
+        <div class="plate-header">
+          <span>ARCHIVE PLATE · A</span>
+          <span class="plate-sub">Click either plate to mark a discrepancy</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-left" width="600" height="540" aria-label="Left diorama panel"></canvas>
+        </div>
+      </section>
+
+      <section class="plate-frame" aria-label="Field Plate (Right)">
+        <div class="plate-header">
+          <span>FIELD PLATE · B</span>
+          <span class="plate-sub">Arrows/WASD move cursor · Enter/Space mark</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-right" width="600" height="540" aria-label="Right diorama panel"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-strip">
+      <div id="pip-strip" class="pip-strip" aria-label="Found difference slots"></div>
+      <div id="status-live" class="status-live" role="status" aria-live="polite">
+        Welcome to Stormglass Almanac.
+      </div>
+    </footer>
+
+    <!-- Scene Select Overlay -->
+    <div id="overlay-select" class="overlay" role="dialog" aria-modal="true" aria-labelledby="select-title">
+      <div class="dialog-panel select-panel">
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">WEATHER-STATION OBSERVATORY ARCHIVE</span>
+            <h1 id="select-title">Stormglass Almanac</h1>
+          </div>
+          <p class="dialog-lead">Compare twin miniature dioramas across five stations. Spot 6 to 14 discrepancies before the barometer clock runs down.</p>
+        </div>
+        <div id="scene-grid" class="scene-grid"></div>
+        <div class="dialog-foot">
+          <span class="controls-note">Controls: Click/Tap either plate · Arrows/WASD + Enter/Space · H Hint Sector · M Dual Loupe · P Pause · R Restart</span>
+          <button id="btn-unlock-all" class="tool-btn" type="button">Unlock All Stations</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay (covers panels completely) -->
+    <div id="overlay-pause" class="overlay pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="dialog-panel compact-panel">
+        <span class="eyebrow">PLATES SHUTTERED</span>
+        <h2 id="pause-title">Inspection Paused</h2>
+        <p class="dialog-lead">The observatory shutters are closed while the clock is halted.</p>
+        <div class="dialog-actions">
+          <button id="btn-resume" class="tool-btn accent-btn" type="button">Resume (P)</button>
+          <button id="btn-pause-restart" class="tool-btn" type="button">Restart (R)</button>
+          <button id="btn-pause-select" class="tool-btn" type="button">Station Select</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Overlay -->
+    <div id="overlay-results" class="overlay" role="dialog" aria-modal="true" aria-labelledby="results-title" hidden>
+      <div class="dialog-panel results-panel">
+        <div class="results-top">
+          <span id="results-stamp" class="results-stamp is-win">SURVEY COMPLETE</span>
+          <span id="results-best-badge" class="best-badge" hidden>NEW STATION RECORD</span>
+        </div>
+        <h2 id="results-title">Moonwater Tide-Clock</h2>
+        <div id="results-stars" class="results-stars" aria-label="Star rating">★★★</div>
+        <div id="results-stats" class="results-stats"></div>
+        <div class="dialog-actions">
+          <button id="btn-next-scene" class="tool-btn accent-btn" type="button">Next Station</button>
+          <button id="btn-replay-scene" class="tool-btn" type="button">Replay Station (R)</button>
+          <button id="btn-results-select" class="tool-btn" type="button">All Stations</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/boot.js"></script>
+</body>
+</html>
